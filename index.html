@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StarSign Keyboard - Kiroween Costume Contest</title>
+    <meta name="description" content="An instant-access, web-based ASL sign language keyboard for the Kiroween Costume Contest">
+    
+    <!-- Theme Color for Mobile Browsers -->
+    <meta name="theme-color" content="#0a0e1a">
+    
+    <!-- Icons -->
+    <link rel="icon" href="assets/logo.png">
+    <link rel="apple-touch-icon" href="assets/logo.png">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- Tesseract.js CDN for offline text extraction from images -->
+    <script src="https://unpkg.com/tesseract.js@v4.0.2/dist/tesseract.min.js"></script>
+</head>
+<body>
+    <!-- Starry Night Background -->
+    <div class="stars"></div>
+    <div class="twinkling"></div>
+    
+    <!-- Main App Container -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1 class="app-title">
+                    <img src="assets/logo.png" alt="StarSign Keyboard Logo" class="header-logo">
+                    StarSign Keyboard
+                </h1>
+                <p class="app-subtitle">Sign Language Visualization for the Kiroween Costume Contest</p>
+            </div>
+        </header>
+
+        <!-- Two-Way Chat/Translation Display Area -->
+        <main class="translation-area">
+            <!-- Input Section -->
+            <section class="translation-section input-section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span class="section-icon">✍️</span>
+                        Text Input
+                    </h2>
+                    <div class="language-indicator">
+                        <span class="lang-label">English</span>
+                        <span class="lang-arrow">→</span>
+                        <span class="lang-label">ASL</span>
+                    </div>
+                </div>
+                
+                <div class="text-input-container">
+                    <div class="text-input-header">
+                        <h3 class="text-input-title">Message Builder</h3>
+                        <div class="text-input-hint">
+                            <span class="hint-icon">💡</span>
+                            <span class="hint-text">Tap keys or word suggestions to build sentences</span>
+                        </div>
+                    </div>
+                    
+                    <textarea 
+                        id="text-input" 
+                        class="text-input" 
+                        placeholder="Type your message here or tap keyboard keys to build sentences..."
+                        aria-label="Text input for translation to sign language"
+                        rows="4"
+                    ></textarea>
+                    
+                    <div class="input-controls">
+                        <button class="control-btn clear-btn" aria-label="Clear text input">
+                            <span class="control-icon">🗑️</span>
+                            Clear
+                        </button>
+                        <button class="control-btn speak-btn" aria-label="Read the English message aloud (text to speech)">
+                            <span class="control-icon">🔊</span>
+                            Read Aloud
+                        </button>
+                        <button class="control-btn upload-btn" id="upload-btn" aria-label="Upload or scan photo for text extraction">
+                            <span class="control-icon">📷</span>
+                            Upload/Scan Photo
+                            <input type="file" id="photo-upload" accept="image/*" style="display: none;">
+                        </button>
+                        <button class="control-btn mic-btn" id="mic-btn" aria-label="Listen to your voice and translate it into sign language" aria-pressed="false">
+                            <span class="control-icon mic-icon">🎤</span>
+                            Voice to Sign
+                        </button>
+                        <button class="control-btn translate-btn" aria-label="Translate to sign language">
+                            <span class="control-icon">✨</span>
+                            Show Signs
+                        </button>
+                        <button class="control-btn copy-btn" id="copy-btn" aria-label="Copy message to clipboard">
+                            <span class="control-icon">📋</span>
+                            Copy Message
+                            <span class="shortcut-hint">Ctrl+Enter</span>
+                        </button>
+                    </div>
+                    
+                    <div class="upload-status" id="upload-status" style="display: none;">
+                        <div class="upload-progress">
+                            <span class="progress-icon">⏳</span>
+                            <span class="progress-text">Processing image...</span>
+                            <div class="progress-bar">
+                                <div class="progress-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Output Section -->
+            <section class="translation-section output-section translation-section--wide">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span class="section-icon">👐</span>
+                        Sign Language Output
+                    </h2>
+                    <div class="language-indicator">
+                        <span class="lang-label">ASL</span>
+                        <span class="lang-arrow">←</span>
+                        <span class="lang-label">English</span>
+                    </div>
+                </div>
+                
+                <div class="sign-output-container">
+                    <div id="sign-output" class="sign-output" aria-live="polite">
+                        <!-- Word Timeline Display (wide, horizontal, flex-wrapped) -->
+                        <div class="word-timeline-container" id="word-timeline">
+                            <div class="timeline-placeholder">
+                                <div class="timeline-placeholder-icon">⭐</div>
+                                <p class="timeline-placeholder-text">Your sentence will appear here as a visual timeline of sign language words</p>
+                                <p class="timeline-placeholder-hint">Each word separated by glowing stars with letter-by-letter spelling for unknown words</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Timeline Controls -->
+                        <div class="timeline-controls">
+                            <button class="timeline-control-btn" id="timeline-prev" aria-label="Previous word">
+                                <span class="control-icon">◀️</span>
+                                Previous
+                            </button>
+                            <button class="timeline-control-btn" id="timeline-play" aria-label="Play animation">
+                                <span class="control-icon">▶️</span>
+                                Play All
+                            </button>
+                            <button class="timeline-control-btn" id="timeline-next" aria-label="Next word">
+                                <span class="control-icon">▶️</span>
+                                Next
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="output-controls">
+                        <button class="control-btn repeat-btn" aria-label="Repeat sign animation">
+                            <span class="control-icon">🔄</span>
+                            Repeat
+                        </button>
+                        <button class="control-btn slow-btn" aria-label="Slow down animation">
+                            <span class="control-icon">🐌</span>
+                            Slow
+                        </button>
+                        <button class="control-btn share-btn" aria-label="Share translation">
+                            <span class="control-icon">📤</span>
+                            Share
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Sign Language Keyboard Container -->
+        <footer class="keyboard-container">
+            <div class="keyboard-header">
+                <h2 class="keyboard-title">
+                    <span class="keyboard-icon">⌨️</span>
+                    Sign Language Keyboard
+                </h2>
+                <div class="keyboard-info">
+                    <span class="info-item">Tap keys to add letters</span>
+                    <span class="info-divider">•</span>
+                    <span class="info-item">Hold for sign details</span>
+                </div>
+            </div>
+            
+            <div class="keyboard-wrapper">
+                <!-- Chinese-style word suggestion bar -->
+                <div class="suggestion-bar-container">
+                    <div class="suggestion-bar-header">
+                        <span class="suggestion-title">Word Suggestions</span>
+                        <span class="suggestion-hint">Tap to insert into text</span>
+                    </div>
+                    <div id="suggestion-bar" class="suggestion-bar" role="listbox" aria-label="Word suggestions">
+                        <div class="suggestion-placeholder">
+                            <span class="suggestion-icon">💡</span>
+                            <span class="suggestion-text">Start typing to see word suggestions</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Keyboard will be populated by JavaScript -->
+                <div id="keyboard" class="keyboard" role="application" aria-label="Sign language virtual keyboard">
+                    <!-- QWERTY rows will be added by JavaScript -->
+                </div>
+                
+                <!-- Number Shortcuts Row -->
+                <div class="number-shortcuts">
+                    <button class="number-key" data-action="common-phrase-1" aria-label="Quick phrase 1: Hello">
+                        <span class="number-label">1</span>
+                        <div class="number-sign"></div>
+                        <span class="number-action">Hello</span>
+                    </button>
+                    <button class="number-key" data-action="common-phrase-2" aria-label="Quick phrase 2: Thank you">
+                        <span class="number-label">2</span>
+                        <div class="number-sign"></div>
+                        <span class="number-action">Thank you</span>
+                    </button>
+                    <button class="number-key" data-action="common-phrase-3" aria-label="Quick phrase 3: Help">
+                        <span class="number-label">3</span>
+                        <div class="number-sign"></div>
+                        <span class="number-action">Help</span>
+                    </button>
+                    <button class="number-key" data-action="common-phrase-4" aria-label="Quick phrase 4: Yes/No">
+                        <span class="number-label">4</span>
+                        <div class="number-sign"></div>
+                        <span class="number-action">Yes/No</span>
+                    </button>
+                    <button class="number-key" data-action="common-phrase-5" aria-label="Quick phrase 5: I love you">
+                        <span class="number-label">5</span>
+                        <div class="number-sign"></div>
+                        <span class="number-action">I love you</span>
+                    </button>
+                </div>
+                
+                <div class="keyboard-controls">
+                    <div class="modifier-keys">
+                        <button class="mod-key shift-key" aria-label="Shift key">
+                            <span class="key-label">Shift</span>
+                            <span class="key-icon">⬆️</span>
+                        </button>
+                        <button class="mod-key mode-toggle-key" id="mode-toggle" aria-label="Toggle between letters and numbers">
+                            <span class="key-label" id="mode-label">123</span>
+                            <span class="key-icon">🔢</span>
+                        </button>
+                        <button class="mod-key space-key" aria-label="Space key">
+                            <span class="key-label">Space</span>
+                            <span class="key-icon">␣</span>
+                        </button>
+                        <button class="mod-key enter-key" aria-label="Enter key">
+                            <span class="key-label">Enter</span>
+                            <span class="key-icon">↵</span>
+                        </button>
+                    </div>
+                    
+                    <div class="utility-keys">
+                        <button class="util-key backspace-key" aria-label="Backspace">
+                            <span class="key-icon">⌫</span>
+                            <span class="key-label">Backspace</span>
+                        </button>
+                        <button class="util-key clear-key" aria-label="Clear all">
+                            <span class="key-icon">🗑️</span>
+                            <span class="key-label">Clear All</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="current-sign-display">
+                <div class="current-sign-preview">
+                    <div class="sign-image-container" id="sign-preview-container">
+                        <img src="assets/a.png" 
+                             alt="Current ASL sign preview" 
+                             id="sign-preview-image"
+                             class="sign-preview-image"
+                             onerror="this.onerror=null; this.src='assets/a.png'; console.error('Failed to load sign preview image');">
+                        <div class="sign-image-placeholder" id="sign-preview-placeholder">
+                            <span class="placeholder-text">Sign Preview</span>
+                        </div>
+                    </div>
+                    <div class="sign-details">
+                        <h3 class="sign-letter" id="sign-preview-letter">A</h3>
+                        <p class="sign-description" id="sign-preview-description">American Sign Language for 'A'</p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-left">
+                <span class="status-item">
+                    <span class="status-icon">📶</span>
+                    <span class="status-text">Online</span>
+                </span>
+                <span class="status-item">
+                    <span class="status-icon">⭐</span>
+                    <span class="status-text">Kiroween Ready</span>
+                </span>
+            </div>
+            <div class="status-right">
+                <span class="status-item">
+                    <span class="status-icon">🌙</span>
+                    <span class="status-text">Starry Night Theme</span>
+                </span>
+                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+                    <span class="toggle-icon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/dictionary.js" defer></script>
+    <script src="js/app.js" defer></script>
+    <script src="js/keyboard.js" defer></script>
+    
+    <!-- Full-Screen Live Stickers Overlay -->
+    <div class="sticker-overlay" id="sticker-overlay" aria-hidden="true" role="dialog" aria-label="Sign language emotion sticker">
+        <button class="sticker-close" id="sticker-close" aria-label="Close sticker">
+            ×
+        </button>
+        <div class="sticker-container" id="sticker-container">
+            <!-- Sticker SVG and text will be injected by JavaScript -->
+            <svg class="sticker-svg" viewBox="0 0 100 100" id="sticker-svg" aria-hidden="true">
+                <!-- Default sticker - will be replaced -->
+                <circle cx="50" cy="50" r="45" fill="url(#stickerGradient)" />
+                <text x="50" y="55" text-anchor="middle" font-size="12" fill="white" font-weight="bold">STICKER</text>
+            </svg>
+            <div class="sticker-text" id="sticker-text">Emotion</div>
+        </div>
+    </div>
+    
+    <!-- SVG definitions for stickers -->
+    <svg style="display: none;">
+        <defs>
+            <!-- Gradient for stickers -->
+            <linearGradient id="stickerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffd700" stop-opacity="0.8" />
+                <stop offset="50%" stop-color="#ffed4e" stop-opacity="0.9" />
+                <stop offset="100%" stop-color="#ffaa00" stop-opacity="0.8" />
+            </linearGradient>
+            
+            <!-- Hello sticker -->
+            <symbol id="sticker-hello" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="url(#stickerGradient)" />
+                <path d="M30,40 Q50,20 70,40" fill="none" stroke="white" stroke-width="3" />
+                <circle cx="40" cy="35" r="5" fill="white" />
+                <circle cx="60" cy="35" r="5" fill="white" />
+                <path d="M35,65 Q50,75 65,65" fill="none" stroke="white" stroke-width="3" />
+            </symbol>
+            
+            <!-- Thank You sticker -->
+            <symbol id="sticker-thankyou" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="url(#stickerGradient)" />
+                <path d="M30,45 Q50,25 70,45" fill="none" stroke="white" stroke-width="3" />
+                <path d="M35,60 Q50,70 65,60" fill="none" stroke="white" stroke-width="3" />
+                <circle cx="40" cy="40" r="4" fill="white" />
+                <circle cx="60" cy="40" r="4" fill="white" />
+            </symbol>
+            
+            <!-- Help sticker -->
+            <symbol id="sticker-help" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="url(#stickerGradient)" />
+                <circle cx="50" cy="35" r="8" fill="white" />
+                <path d="M50,50 L50,70 M50,55 L50,60" stroke="white" stroke-width="3" />
+                <path d="M45,75 L55,75" stroke="white" stroke-width="3" />
+            </symbol>
+            
+            <!-- Yes sticker -->
+            <symbol id="sticker-yes" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="url(#stickerGradient)" />
+                <path d="M30,50 L45,65 L70,35" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" />
+            </symbol>
+            
+            <!-- No sticker -->
+            <symbol id="sticker-no" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="url(#stickerGradient)" />
+                <path d="M35,35 L65,65 M65,35 L35,65" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" />
+            </symbol>
+            
+            <!-- Happy sticker -->
+            <symbol id="sticker-happy" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="url(#stickerGradient)" />
+                <circle cx="40" cy="40" r="6" fill="white" />
+                <circle cx="60" cy="40" r="6" fill="white" />
+                <path d="M35,65 Q50,80 65,65" fill="none" stroke="white" stroke-width="4" />
+            </symbol>
+            
+            <!-- Love sticker -->
+            <symbol id="sticker-love" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="url(#stickerGradient)" />
+                <path d="M50,40 Q60,30 70,40 Q80,50 70,60 Q60,70 50,60 Q40,70 30,60 Q20,50 30,40 Q40,30 50,40" 
+                      fill="white" stroke="white" stroke-width="2" />
+            </symbol>
+            
+            <!-- Sorry sticker -->
+            <symbol id="sticker-sorry" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="url(#stickerGradient)" />
+                <path d="M35,45 Q50,35 65,45" fill="none" stroke="white" stroke-width="3" />
+                <path d="M40,60 Q50,70 60,60" fill="none" stroke="white" stroke-width="3" />
+                <circle cx="40" cy="40" r="4" fill="white" />
+                <circle cx="60" cy="40" r="4" fill="white" />
+            </symbol>
+            
+            <!-- Emergency sticker -->
+            <symbol id="sticker-emergency" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="url(#stickerGradient)" />
+                <polygon points="50,30 70,70 30,70" fill="white" />
+                <text x="50" y="60" text-anchor="middle" font-size="14" fill="#ff4444" font-weight="bold">!</text>
+            </symbol>
+            
+            <!-- Water sticker -->
+            <symbol id="sticker-water" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="url(#stickerGradient)" />
+                <path d="M30,50 Q40,40 50,50 Q60,60 70,50" fill="none" stroke="white" stroke-width="4" />
+                <path d="M35,60 Q45,50 55,60 Q65,70 75,60" fill="none" stroke="white" stroke-width="4" />
+            </symbol>
+            
+            <!-- Food sticker -->
+            <symbol id="sticker-food" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="url(#stickerGradient)" />
+                <circle cx="50" cy="50" r="20" fill="white" />
+                <path d="M40,40 L60,60 M60,40 L40,60" stroke="#ffaa00" stroke-width="3" />
+            </symbol>
+        </defs>
+    </svg>
+</body>
+</html>

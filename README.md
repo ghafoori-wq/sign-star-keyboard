@@ -1,66 +1,204 @@
-# ✨ StarSign Keyboard — Bridging Silent Worlds Under a Starry Sky
+# ⭐ StarSign Keyboard
 
-> **Submitted to Kiroween 2026 (Costume Contest Category)**  
-> An instant, browser-based two-way American Sign Language (ASL) communication platform that transforms text, voice, and photos into expressive sign sequences separated by glowing gold stars.
+> An offline-ready Progressive Web App that turns typed English into American Sign Language (ASL) visuals — built with accessibility first.
 
----
-
-## 🌟 Inspiration & The Problem We Solve
-Over 430 million people worldwide experience disabling hearing loss, yet daily communication between Deaf and hearing individuals often breaks down due to complex written grammar, language barriers, and fast fingerspelling where hand signs blur together without clear word boundaries.
-
-**StarSign Keyboard** solves this directly in the browser without requiring any app downloads or accounts. By placing a **glowing gold star separator (`⭐`)** between every translated word and pairing a **Chinese-style predictive ASL keyboard** with **full-screen expressive stickers**, **client-side photo OCR**, and **real-time voice-to-sign translation**, it turns everyday conversations into clear, glowing constellations of sign language.
+![PWA](https://img.shields.io/badge/PWA-offline--ready-ffd700)
+![Vanilla JS](https://img.shields.io/badge/JavaScript-ES6%2B-f7df1e)
+![License](https://img.shields.io/badge/License-MIT-8a2be2)
 
 ---
 
-## 🚀 Key Features
+## What it does
 
-* **🖐️ Two-Page Visual ASL Keyboard (`ABC` & `123`):** Every key displays both the alphanumeric character and a crisp ASL hand gesture (`0–9` and `A–Z`), complete with physical laptop keyboard bindings, number shortcuts (`1–5`), and a live **Sign Preview** panel.
-* **🇨🇳 Chinese-Style Predictive 100-Word Bar:** As users type letters, a dynamic suggestion bar filters from **100 essential daily & grammatical words** (including connectors like *the, in, of, to, need, help, hospital*) so Deaf users can form complete sentences effortlessly and copy them in one tap.
-* **⭐ Star-Separator Word Timeline:** Incoming messages are rendered horizontally in clean word groups (`Word ( [ASL Signs] ) ⭐`), spelling out custom names letter-by-letter while separating every word with a glowing gold star so boundaries are unmistakable.
-* **🎭 Full-Screen Expressive Live Stickers:** Key emotional and urgent words (*Hello, Thank You, Help, Love, Hospital, Laugh, Cry, Yes, No*) trigger giant, full-screen glowing animations that communicate emotional tone at a glance.
-* **📷 Client-Side Photo OCR (`Tesseract.js`) & 🎤 Voice-to-Sign:** Hearing users can speak directly into their microphone (`🎤 Voice to Sign`) or upload a photo of printed text (`Upload/Scan Photo`) to instantly convert it into ASL signs—plus a **`🔊 Read Aloud`** button that speaks Deaf users' typed sentences out loud.
-* **🌐 Zero-Friction Instant Web Access:** Built with pure HTML5, CSS3, and Vanilla JavaScript—lightweight, responsive, and accessible instantly via a single web link on any desktop or mobile browser.
+StarSign Keyboard is a **two-page, full-screen, touch-friendly ASL keyboard** that lets you build a sentence and instantly see it translated into sign language visuals:
+
+1. **Page 1 — Message Builder** — type or tap the physical keyboard, the on-screen QWERTY keyboard, the **5 quick-phrase preset slots** or the **100-word Chinese-style predictive suggestion bar** to assemble a sentence.
+2. **Page 2 — Sign Language Output** — press *Show Signs* and the whole sentence is rendered as a **word-by-word timeline**, each word shown as a `Word ( signs )` pill.
+3. **Glowing star separators** — every word is separated by a large glowing gold star (⭐) so the sequence reads unambiguously left-to-right.
+4. **Unknown words are spelled out letter-by-letter** using `assets/a.png` … `assets/z.png`.
+5. **Emotional words trigger live stickers** — a full-screen glowing sticker pops up automatically for *Hello, Thank You, Help, Yes, No, Happy, Love, Sorry* and *Emergency*.
+
+### Feature highlights
+
+| Feature | What it does |
+|---|---|
+| **Two-page ASL keyboard** | A Message Builder page and a full-width Sign Language Output page, connected by *Show Signs*. |
+| **100-word Chinese-style predictive bar** | As you type, the bar (and the 5 preset slots) fill with prefix matches from the 100-word essential dictionary — tap one to insert it instantly, just like a Chinese input method. |
+| **Glowing ⭐ star-separator timeline** | Each word is a pill separated by an animated gold star; *Previous / Play All / Next* step through the sentence at Slow / Normal / Fast speed. |
+| **Photo OCR (Tesseract.js, offline)** | *Upload/Scan Photo* extracts text from a printed note or photo using Tesseract.js and drops it straight into the Message Builder. |
+| **Read Aloud (TTS)** | *🔊 Read Aloud* speaks the English message out loud via the Web Speech API for hearing conversation partners. |
+| **Voice to Sign** | *🎤 Voice to Sign* listens to spoken English and live-translates it into ASL signs as you talk. |
+| **Offline PWA** | Installs to the home screen / desktop and works with zero network after the first visit. |
 
 ---
 
-## 🛠️ How Kiro Was Used (Specs, Steering & Hooks)
+## Accessibility features
 
-To build a polished, accessible product on a tight deadline, I leveraged Kiro's structured AI-assisted development workflow (preserved in the `/.kiro` directory):
+StarSign is designed for people who are Deaf or hard of hearing, and for anyone who communicates better with visual language:
 
-1. **Steering (`/.kiro/steering/project-rules.md`):** Established strict architectural guardrails from the start—enforcing pure HTML5/CSS3/Vanilla JS, a cohesive dark starry-night Costume Contest UI theme, accessibility standards, and direct mapping to our local `assets/` ASL sign library without heavy external frameworks.
-2. **Specs (`/.kiro/specs/starsign-keyboard/`):** Structured the product into formal `requirements.md`, `design.md`, and `tasks.md` milestones before implementation, breaking down the 100-word predictive dictionary, horizontal star-separator timeline, and dual audio controls into testable deliverables.
-3. **Hooks (`/.kiro/hooks/`):** Configured agent hooks to verify accessibility compliance (ARIA roles, keyboard focus visibility, and asset integrity) automatically upon saving source files.
+| Feature | Detail |
+|---|---|
+| **Sign-language visualization** | Each letter/number key shows its ASL hand-sign image plus a plain-English description ("Fist with thumb alongside"). |
+| **Word timeline** | The full sentence is laid out as a scrollable timeline with *Previous / Play All / Next* controls for step-through pacing. |
+| **Letter-by-letter fallback** | Words missing from the dictionary are never dropped — they are spelled with individual sign images. |
+| **Read Aloud (TTS)** | The *🔊 Read Aloud* button uses the Web Speech API to speak the English message out loud for hearing conversation partners. |
+| **Voice to Sign** | The *🎤 Voice to Sign* button listens to spoken English and live-translates it into ASL signs as you talk. |
+| **Screen-reader support** | Semantic HTML5, WAI-ARIA roles/labels on every interactive control, `aria-live` output region, and `:focus-visible` outlines. |
+| **Reduced motion** | All animations collapse under `@media (prefers-reduced-motion: reduce)`. |
+| **High contrast** | Gold-on-navy palette chosen for readable contrast on the dark theme. |
+| **Photo-to-text** | *Upload/Scan Photo* extracts text from an image (OCR via Tesseract.js) so printed notes can be converted to signs. |
+| **Keyboard shortcuts** | `1`–`5` quick phrases, `Esc` clears, `Ctrl+Enter` copies, `Alt+Enter` inserts a star. |
 
 ---
 
-## 📂 Project Structure
+## Offline PWA support
 
-```text
+StarSign is a genuine Progressive Web App that works with **zero network connection** after the first visit:
+
+- **`manifest.json`** declares the app name, standalone display, theme colors and icon set (the neon `assets/logo.png` used as the installed app icon) so it installs to the home screen / desktop.
+- **`service-worker.js`** pre-caches the entire app shell plus **all sign assets**:
+  - `/assets/logo.png` (app icon / header logo)
+  - `/assets/0.png` … `/assets/9.png` (numbers)
+  - `/assets/a.png` … `/assets/z.png` (letters)
+  - `/js/dictionary.js`, `js/app.js`, `js/keyboard.js`, `js/pwa.js`, `js/utils.js`
+  - `index.html`, `css/style.css`, `manifest.json`
+- The cache-first fetch strategy serves every asset from the local cache, so sign images, spelling and translation all keep working on a plane, in a tunnel, or with Wi-Fi off.
+- A versioned cache name (`starsign-keyboard-v2`) means updated assets are picked up cleanly on the next visit while old caches are purged on activation.
+
+> **Note on the old asset:** the original build referenced a single `/assets/Asl_alphabet_gallaudet.svg`. It has been removed from the cache list and replaced with the individual `0–9` and `a–z` PNG files actually used by the UI, which is what makes the offline experience complete.
+
+### Install it
+
+1. Open the app in Chrome, Edge or Safari (iOS 16.4+).
+2. Click **Install App** (or *Add to Home Screen*).
+3. Launch it from your home screen — it runs full-screen and offline.
+
+---
+
+## The Show Signs sequence
+
+When you press **Show Signs**:
+
+- The previous single-sign view is cleared immediately.
+- Every word of the sentence is rendered side-by-side in order.
+- Dictionary words (from `js/dictionary.js`) show their icon + category.
+- Words not in the dictionary are spelled out letter-by-letter with `assets/[a-z].png`.
+- A **large glowing gold star ⭐** sits between every pair of words.
+- The first emotional word in the sentence triggers its live sticker.
+
+Use **Play All** to walk the highlight across the sequence at your chosen speed (Slow / Normal / Fast), or step through with **Previous** / **Next**.
+
+---
+
+## How Kiro Was Used (Specs, Steering & Hooks)
+
+This project was built **spec-first inside Kiro**. Three artifacts in the `.kiro/` folder drove every decision — **Steering**, **Specs** and **Hooks** — and they are committed here so the process is auditable.
+
+### 1. Steering — `.kiro/steering/project-rules.md`
+
+The steering file acted as the standing contract for every change. It directly shaped:
+
+- **Technology stack** — the rules mandate *HTML5 + CSS3 + Vanilla ES6+ JavaScript, no frameworks*. Every feature here (timeline, stickers, dictionary matching) is hand-written vanilla JS with no dependencies.
+- **Color palette** — the gold (`#ffd700`/`#ffed4e`/`#ffaa00`) on deep-space navy (`#0a0e1a`) theme, star-white accents and cosmic purple secondary all come straight from the "Design & Theme Rules" section.
+- **UI & animations** — "glowing gold borders, smooth transitions, star twinkling, constellation-like animations" is why the star separators glow, spin and pulse, and why stickers float and pop.
+- **Accessibility** — "Follow WCAG 2.1 AA" and "WAI-ARIA attributes" drove the ARIA labels, `aria-live` region, `prefers-reduced-motion` support and focus styles.
+- **Assets usage** — the rules originally specified the Gallaudet SVG. As the keyboard was refined to per-letter PNGs, the asset list in the service worker was updated to match the files actually shipped so offline caching stays truthful.
+- **PWA requirements** — the explicit checklist (service worker, manifest, install prompt, offline fallback) is what the `service-worker.js` and `manifest.json` implement.
+- **File structure & code standards** — descriptive names, commented complex logic, and the existing folder layout (`css/`, `js/`, `assets/`) were preserved rather than restructured.
+
+In short: the steering file was the contract; the offline asset list, the word-by-word Show Signs sequence, the live sticker overlays and this documentation were all made to satisfy it without disturbing the working keyboard UI.
+
+### 2. Specs — `.kiro/specs/starsign-keyboard/`
+
+Kiro's spec workflow (`requirements → design → tasks`) defined the feature set before code was written:
+
+| File | What it captures |
+| ---- | ---------------- |
+| [`requirements.md`](./.kiro/specs/starsign-keyboard/requirements.md) | User stories with `WHEN … THEN` acceptance criteria for the 2-way ASL keyboard, the 100-word Chinese-style predictive bar + preset slots, the star-separator word boundaries, offline Tesseract.js photo OCR and Web Speech voice-to-sign. |
+| [`design.md`](./.kiro/specs/starsign-keyboard/design.md) | Architecture: Vanilla JS modules, the CSS dark starry-night theme, the PWA Service Worker caching the app shell + all 36 sign assets, and the sticker/sequence rendering model. |
+| [`tasks.md`](./.kiro/specs/starsign-keyboard/tasks.md) | The ordered implementation checklist, every step marked `[x]` as completed. |
+
+This kept requirements, design and implementation aligned: each acceptance criterion maps to a task, and each task maps to code in `js/app.js`, `js/keyboard.js`, `css/style.css` or `service-worker.js`.
+
+**How the spec drove the shipped features:**
+
+- **Two-page ASL keyboard** — requirements defined the Message Builder → Sign Language Output flow; `buildSignSequence()` in `js/app.js` renders it.
+- **100-word Chinese-style predictive bar** — the spec's predictive-input story is met by `js/dictionary.js` (100 essential words) feeding the suggestion bar and the 5 preset slots.
+- **Glowing star-separator timeline** — the word-boundary requirement is implemented by the `.star-separator` stars inserted between `.word-item` pills.
+- **Offline Tesseract.js photo OCR** — the photo-to-text story maps to `extractTextFromImage()` and the Tesseract.js CDN script in `index.html`.
+- **Read Aloud + Voice to Sign** — the two-way communication story maps to `speakText()` (TTS) and the Web Speech `SpeechRecognition` voice-to-sign flow.
+- **Offline PWA installability** — the PWA requirement maps to `manifest.json`, `service-worker.js` and the install prompt handling.
+
+### 3. Hooks — `.kiro/hooks/sync-pwa-assets.kiro.hook`
+
+An agent hook fires on **every source-file save** (`PostFileSave`, matched against the app shell, service worker, manifest, CSS and JS files). It asks Kiro to verify:
+
+- **Offline PWA integrity** — every image and file listed in `service-worker.js`'s `ASSETS_TO_CACHE` (the app-shell files plus `assets/logo.png` and all `assets/*.png` for `0–9` and `a–z`) actually exists, and icons/manifest/service-worker registration are valid.
+- **Accessibility rules** — ARIA labels/roles present, focus styles and `prefers-reduced-motion` respected, no frameworks introduced, palette within WCAG 2.1 AA.
+
+It reports a short ✅/⚠️ checklist, so the PWA stays genuinely offline-ready and accessible as the code evolves.
+
+---
+
+## Project structure
+
+```
 sign-star-keyboard/
-├── .kiro/                  # Kiro Specs, Steering Rules & Agent Hooks
-├── assets/                 # Neon Logo + 36 Crisp ASL Hand Sign PNGs (0-9 & a-z)
+├── .kiro/
+│   ├── steering/
+│   │   └── project-rules.md     # Development rules that guided this project
+│   ├── specs/
+│   │   └── starsign-keyboard/
+│   │       ├── requirements.md  # User stories + acceptance criteria
+│   │       ├── design.md        # Architecture (JS, theme, PWA, offline assets)
+│   │       └── tasks.md         # Completed implementation checklist [x]
+│   └── hooks/
+│       └── sync-pwa-assets.kiro.hook  # Save-triggered PWA/accessibility check
+├── assets/                      # ASL sign images + brand logo
+│   ├── logo.png                 # Neon hand-and-star logo (favicon, header, app icon)
+│   ├── 0.png … 9.png            # Number signs
+│   └── a.png … z.png            # Letter signs
 ├── css/
-│   └── style.css           # Starry-night theme, responsive grid & full-screen stickers
+│   └── style.css                # Theme, keyboard, timeline & sticker styles
 ├── js/
-│   ├── app.js              # Translation engine, Star-Separator, OCR, TTS & Voice-to-Sign
-│   ├── dictionary.js       # 100 essential English & grammatical words
-│   └── keyboard.js         # 2-page QWERTY/123 visual keyboard & physical shortcuts
-├── index.html              # Main web application interface
-├── LICENSE                 # MIT Open Source License
-└── README.md               # Project documentation
+│   ├── app.js                   # Main app logic, sequence builder, stickers
+│   ├── dictionary.js            # 100 essential words → icons/categories
+│   ├── keyboard.js              # Virtual keyboard helpers
+│   ├── pwa.js                   # PWA helpers
+│   └── utils.js                 # Shared utilities
+├── index.html                   # App shell + inline sticker SVG symbols
+├── manifest.json                # PWA manifest
+├── service-worker.js            # Offline caching
+├── README.md
+└── LICENSE
 ```
 
 ---
 
-## 💻 How to Run Locally
+## Running locally
 
-1. Clone this repository:
-   ```bash
-   git clone https://github.com
-   ```
-2. Open the folder in **VS Code** and launch with **Live Server** (`Go Live`), or open the live deployed demo directly via **Vercel**.
+Because the app uses a service worker, serve it over HTTP rather than opening `index.html` directly:
+
+```bash
+# Python 3
+python -m http.server 8000
+
+# or Node
+npx serve .
+```
+
+Then visit <http://localhost:8000>.
 
 ---
 
-## 📄 License
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+## Browser support
+
+Modern Chrome, Edge, Firefox and Safari. Graceful degradation for older browsers (the `:has()`-based layout fallbacks keep the sequence usable, and missing Web Speech / OCR APIs surface friendly notifications).
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+Built for the **Kiroween Costume Contest** — space, stars, and sign language. ⭐

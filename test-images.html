@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Sign Language Images</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0a0e1a;
+            color: white;
+            padding: 20px;
+        }
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .image-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+        .image-item img {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            margin-bottom: 5px;
+        }
+        .image-label {
+            font-size: 12px;
+            color: #ffd700;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test Sign Language Images</h1>
+    <p>Testing if all sign language images load correctly from assets folder.</p>
+    
+    <h2>Numbers 0-9</h2>
+    <div class="image-grid" id="numbers-grid">
+        <!-- Numbers will be added by JavaScript -->
+    </div>
+    
+    <h2>Letters A-Z</h2>
+    <div class="image-grid" id="letters-grid">
+        <!-- Letters will be added by JavaScript -->
+    </div>
+    
+    <script>
+        // Load numbers 0-9
+        const numbersGrid = document.getElementById('numbers-grid');
+        for (let i = 0; i <= 9; i++) {
+            const div = document.createElement('div');
+            div.className = 'image-item';
+            div.innerHTML = `
+                <img src="assets/${i}.png" 
+                     alt="ASL number ${i}" 
+                     onerror="this.onerror=null; this.src='assets/a.png'; console.error('Failed to load ${i}.png');">
+                <div class="image-label">${i}</div>
+            `;
+            numbersGrid.appendChild(div);
+        }
+        
+        // Load letters A-Z
+        const lettersGrid = document.getElementById('letters-grid');
+        for (let i = 65; i <= 90; i++) {
+            const letter = String.fromCharCode(i);
+            const lowercase = letter.toLowerCase();
+            const div = document.createElement('div');
+            div.className = 'image-item';
+            div.innerHTML = `
+                <img src="assets/${lowercase}.png" 
+                     alt="ASL letter ${letter}" 
+                     onerror="this.onerror=null; this.src='assets/a.png'; console.error('Failed to load ${lowercase}.png');">
+                <div class="image-label">${letter}</div>
+            `;
+            lettersGrid.appendChild(div);
+        }
+    </script>
+</body>
+</html>

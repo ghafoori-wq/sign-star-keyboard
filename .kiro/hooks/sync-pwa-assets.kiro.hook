@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Sync PWA Assets & Verify Accessibility",
+      "description": "Runs when a source file is saved. Verifies that every sign image and app-shell file referenced by service-worker.js actually exists (offline PWA integrity) and checks the touched file for the project's accessibility rules (ARIA labels, prefers-reduced-motion, focus styles, no framework imports).",
+      "trigger": "PostFileSave",
+      "matcher": "(index\\.html|service-worker\\.js|manifest\\.json|css/style\\.css|js/(app|keyboard|dictionary|pwa|utils)\\.js)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A StarSign Keyboard source file was just saved. Perform a quick PWA + accessibility verification and report a concise pass/fail checklist (do not modify the user's working app code unless asked):\n\n1. OFFLINE PWA ASSETS\n   - Read service-worker.js and extract every path in ASSETS_TO_CACHE, including the generated /assets/{0-9}.png and /assets/{a-z}.png entries.\n   - Confirm each referenced file exists in the repo (index.html, css/style.css, manifest.json, js/app.js, js/keyboard.js, js/pwa.js, js/utils.js, js/dictionary.js, and every assets/*.png for 0-9 and a-z).\n   - Confirm manifest.json references valid icon files and a service worker is registered in index.html.\n   - Flag any missing asset, stale cache version, or referenced-but-nonexistent image.\n\n2. ACCESSIBILITY RULES (per .kiro/steering/project-rules.md)\n   - Interactive elements have aria-label / roles (keyboard role=\"application\", output aria-live, sticker role=\"dialog\").\n   - :focus-visible styles exist and prefers-reduced-motion is respected.\n   - No external CSS/JS frameworks (Vanilla ES6+ only).\n   - Colors follow the gold/navy/purple palette within WCAG 2.1 AA.\n\nOutput a short checklist with ✅ / ⚠️ lines and, if anything is wrong, the exact file and line to fix."
+      }
+    }
+  ]
+}
