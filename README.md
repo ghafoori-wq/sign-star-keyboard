@@ -175,6 +175,17 @@ sign-star-keyboard/
 
 ---
 
+## Running locally
+
+Because the app uses a service worker, serve it over HTTP rather than opening `index.html` directly:
+
+```bash
+# Python 3
+python -m http.server 8000
+
+# or Node
+npx serve .
+```
 
 Then visit <http://localhost:8000>.
 

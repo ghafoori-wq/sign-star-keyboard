@@ -163,6 +163,9 @@ function getSignDescription(char) {
 function initApp() {
     console.log('Initializing StarSign Keyboard...');
     
+    // Convert every ASL hand-sign image to a transparent PNG in the browser
+    TransparentSigns.init();
+    
     // Set up event listeners
     setupEventListeners();
     
@@ -2208,6 +2211,198 @@ function hideSticker() {
         setTimeout(showNextSticker, 250);
     }
 }
+
+/* ============================================================
+   Transparent ASL sign images
+   The hand-sign PNGs in assets/ are drawn on a white card.
+   This helper copies each sign onto an offscreen <canvas>,
+   clears every near-white pixel (R, G and B all above 230) to
+   full transparency, and swaps the element's src for the
+   resulting PNG data URL. It runs for the alphabet keys, the
+   number keys, the Sign Preview panel and the Sign Language
+   Output sequence player. Everything happens locally, so the
+   app keeps working offline.
+   ============================================================ */
+
+const TransparentSigns = (function () {
+    'use strict';
+    
+    // A pixel counts as background when every channel is above this value
+    const WHITE_CHANNEL_THRESHOLD = 230;
+    
+    // One transparent data URL per source file, shared between all keys
+    const dataUrlCache = new Map();
+    
+    // Images that were already handled (prevents endless load loops)
+    const processedImages = new WeakSet();
+    
+    // Only ASL hand-sign artwork is processed - never the logo or icons
+    function isSignImage(image) {
+        if (!image || image.tagName !== 'IMG') return false;
+        
+        if (image.classList.contains('key-sign-image') ||
+            image.classList.contains('letter-image') ||
+            image.classList.contains('sign-preview-image')) {
+            return true;
+        }
+        
+        // Single-character sign files: assets/a.png ... assets/z.png, assets/0.png ... assets/9.png
+        const src = image.getAttribute('src') || '';
+        return /(^|\/)assets\/[a-z0-9]\.png(\?.*)?$/i.test(src);
+    }
+    
+    // Load an image element from a URL for the fallback path
+    function loadImage(url) {
+        return new Promise((resolve, reject) => {
+            const image = new Image();
+            image.crossOrigin = 'anonymous';
+            image.onload = () => resolve(image);
+            image.onerror = () => reject(new Error(`Failed to load ${url}`));
+            image.src = url;
+        });
+    }
+    
+    // Paint the image on a canvas, clear near-white pixels and return a PNG data URL
+    function makeTransparent(image, width, height) {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        if (!context) return null;
+        
+        context.drawImage(image, 0, 0, width, height);
+        
+        // Reading the pixels throws a SecurityError for a tainted canvas
+        const imageData = context.getImageData(0, 0, width, height);
+        const pixels = imageData.data;
+        
+        for (let i = 0; i < pixels.length; i += 4) {
+            if (pixels[i] > WHITE_CHANNEL_THRESHOLD &&
+                pixels[i + 1] > WHITE_CHANNEL_THRESHOLD &&
+                pixels[i + 2] > WHITE_CHANNEL_THRESHOLD) {
+                pixels[i + 3] = 0; // Fully transparent background pixel
+            }
+        }
+        
+        context.putImageData(imageData, 0, 0);
+        return canvas.toDataURL('image/png');
+    }
+    
+    // Convert one loaded sign <img> in place
+    async function processSignImage(image) {
+        if (!isSignImage(image) || processedImages.has(image)) return;
+        
+        const src = image.getAttribute('src') || '';
+        if (!src || src.startsWith('data:')) return;
+        
+        // Wait for the real load event when the bytes are not ready yet
+        if (!image.complete || !image.naturalWidth) return;
+        
+        processedImages.add(image);
+        
+        // Reuse the converted PNG if another key shows the same file
+        if (dataUrlCache.has(src)) {
+            image.src = dataUrlCache.get(src);
+            return;
+        }
+        
+        const width = image.naturalWidth;
+        const height = image.naturalHeight;
+        let dataUrl = null;
+        
+        try {
+            // Preferred path: the element is same-origin, so the canvas stays clean
+            dataUrl = makeTransparent(image, width, height);
+        } catch (error) {
+            // Fallback: fetch the bytes first (handles strict CORS / file:// cases)
+            try {
+                const response = await fetch(src, { cache: 'force-cache' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                
+                const blob = await response.blob();
+                const objectUrl = URL.createObjectURL(blob);
+                
+                try {
+                    const source = await loadImage(objectUrl);
+                    dataUrl = makeTransparent(
+                        source,
+                        source.naturalWidth || width,
+                        source.naturalHeight || height
+                    );
+                } finally {
+                    URL.revokeObjectURL(objectUrl);
+                }
+            } catch (fetchError) {
+                // Keep the original artwork rather than breaking the UI
+                console.warn('Transparent sign image skipped:', src, fetchError);
+            }
+        }
+        
+        if (!dataUrl) {
+            processedImages.delete(image);
+            return;
+        }
+        
+        dataUrlCache.set(src, dataUrl);
+        image.src = dataUrl;
+    }
+    
+    // Process an <img> element or every <img> inside a node
+    function scan(root) {
+        if (!root) return;
+        if (root.tagName === 'IMG') {
+            processSignImage(root);
+            return;
+        }
+        if (typeof root.querySelectorAll === 'function') {
+            root.querySelectorAll('img').forEach(processSignImage);
+        }
+    }
+    
+    // Start watching for sign images (present now or added later)
+    function init() {
+        if (!document.body) return;
+        
+        // Signs that are already in the markup
+        scan(document.body);
+        
+        // Capture-phase load listener catches every <img>, including the keys
+        // built by js/keyboard.js and the timeline images built by this file
+        document.addEventListener('load', (event) => {
+            const target = event.target;
+            if (target && target.tagName === 'IMG') {
+                processSignImage(target);
+            }
+        }, true);
+        
+        // Watch for new keys and preview swaps so their signs are converted too
+        if (typeof MutationObserver === 'function') {
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    if (mutation.type === 'attributes') {
+                        processSignImage(mutation.target);
+                        return;
+                    }
+                    mutation.addedNodes.forEach(scan);
+                });
+            });
+            
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['src']
+            });
+        }
+    }
+    
+    return {
+        init: init,
+        processSignImage: processSignImage,
+        processAll: () => scan(document.body)
+    };
+})();
 
 // Initialize when DOM is loaded
 document.addEventListener('DOMContentLoaded', initApp);
